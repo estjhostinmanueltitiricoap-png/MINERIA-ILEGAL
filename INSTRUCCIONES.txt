@@ -1,0 +1,83 @@
+SIP ALERTA RÍO 2.1 — XAMPP / 3 ROLES / ESTADÍSTICAS
+=================================================
+ACTUALIZACIÓN DESDE V2: basta reemplazar los archivos Python modificados.
+No se requiere otra migración SQL. Conserva config_mysql.json.
+
+ACTUALIZACIÓN DESDE LA VERSIÓN FINAL (sin horarios)
+1. Exporta una copia de seguridad de semillasf en phpMyAdmin.
+2. Inicia Apache y MySQL en XAMPP. Entra en http://localhost/phpmyadmin/.
+3. Selecciona semillasf e importa actualizar_sip_v2.sql. No vuelvas a
+   importar semillasf_original.sql, ni cargar_25_denuncias.sql si ya lo hiciste.
+   La migración añade columnas y dos tablas; no borra registros.
+4. Descomprime este ZIP en una carpeta nueva. Si cambiaste el puerto o
+   contraseña de MySQL, copia tu config_mysql.json anterior a esta carpeta.
+5. En PyCharm abre la carpeta Alerta_Rio_Evidencias y su terminal. Usa el
+   mismo intérprete que ejecutará el programa:
+      python -m pip install -r requirements.txt
+   Si python no se reconoce en Windows, usa py o el ejecutable del entorno
+   virtual: .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+6. Ejecuta alerta_rio_evidencias.py. No hay que ejecutar el comprobador
+   independiente: el administrador tiene el menú «Conexión a BD».
+
+INSTALACIÓN NUEVA (solo si semillasf NO existe)
+Crea la base semillasf, selecciónala y carga en este orden:
+  semillasf_original.sql -> actualizar_semillasf.sql -> actualizar_sip_v2.sql
+El segundo archivo incluye el catálogo de 40 comunidades. La carga de 25
+registros de prueba (cargar_25_denuncias.sql) es OPCIONAL, después de la migración.
+No usar registros de prueba para conclusiones ambientales reales.
+
+ROLES Y REGISTRO
+Usuario: registro libre, denuncias propias, una edición libre por denuncia,
+solicitudes al administrador, ubicación geográfica y estadísticas de consulta.
+Técnico ambiental: registra denuncias con evidencias; valida/rechaza las
+denuncias de otras cuentas, añade comunidades, consulta mapas y estadísticas.
+Sus propias denuncias requieren revisión de otro técnico o administrador. Alta autorizada por técnico activo o administrador.
+Administrador: revisión de denuncias y gestión de comunidades, mapas y
+estadísticas (no registra denuncias), clasificación de zonas,
+marcadores oficiales, gestión de usuarios, solicitudes y diagnóstico de BD.
+Alta autorizada únicamente por otro administrador activo.
+Las credenciales existentes se conservan. Las claves antiguas migran a bcrypt
+al iniciar sesión si son compatibles; las claves nuevas usan bcrypt.
+
+EDICIÓN Y UBICACIÓN
+Desde Mis denuncias selecciona una fila, pulsa Editar, Solicitar edición o
+Ubicar en mapa. Una aprobación autoriza un cambio adicional y se consume
+al guardar; las solicitudes repetidas pendientes están bloqueadas. Las
+ediciones reabren la denuncia como Pendiente, preservan evidencias y guardan
+una copia de los datos anteriores en semillasf_historial_edicion.
+La primera ubicación de una denuncia sin revisar no consume edición. Mover
+una ubicación ya registrada o añadirla después de revisión consume edición.
+Si se cambia la comunidad, se elimina la ubicación previa y hay que ubicarla
+nuevamente. Solo el administrador asigna los tres niveles de afectación y
+puede indicar un área estimada en hectáreas (opcional, no calculada por el mapa).
+El usuario ve sus propias ubicaciones y marcadores oficiales, no las de otros
+usuarios. El técnico ve todas las denuncias ubicadas y puede navegar/consultar
+el mapa y guardar observaciones técnicas en las denuncias ubicadas; no puede asignar estados. El administrador conserva los mapas antiguos.
+
+USUARIOS
+Eliminar / desactivar impide iniciar sesión y realizar operaciones; no borra
+el historial ni las denuncias asociadas. Se puede reactivar. El administrador
+no puede desactivarse a sí mismo ni quitarse su propio rol. No se muestran hashes.
+
+ESTADÍSTICAS
+Matriz de frecuencias por tipo de impacto y municipio, tabla por comunidad y
+estado, serie mensual, porcentajes, gráficos de barras y de líneas, media,
+mediana, moda y desviación estándar poblacional de meses con registros.
+Se filtra por año y municipio. Las 25 denuncias de prueba (y las dos de ejemplo
+originales) se excluyen por defecto; se pueden incluir con casilla explícita.
+El apartado Referencia Excel contiene los datos de Hoja1 y Hoja2 de tarea .xlsx
+separados de MySQL. No se presentan como mediciones verificadas. Las hectáreas
+son estimaciones registradas por el administrador, no superficies únicas ni
+mediciones de satélite; no se inventan valores para denuncias sin medición.
+
+LIMITACIONES
+Prototipo de escritorio local. La autorización está en Python y requiere que
+el acceso directo a la base esté protegido. Para uso real se recomienda un
+servidor de aplicación y permisos SQL mínimos; no publicar MySQL en Internet.
+Los mapas dinámicos requieren internet para teselas nuevas. El diagnóstico
+integrado está accesible tras iniciar sesión como administrador; si MySQL
+está caído desde el principio no se puede autenticar. Se conserva el
+comprobador de terminal solo como herramienta de emergencia opcional.
+No se han implementado horarios. Las pruebas locales usaron una interfaz
+Tkinter real y un adaptador SQL de prueba; falta verificar MariaDB de XAMPP
+con tu configuración y conexión real al proveedor de cartografía.

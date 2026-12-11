@@ -1,0 +1,6 @@
+{
+    "url_teselas": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    "user_agent": "SIP-Alerta-Rio-Tkinter/1.1",
+    "atribucion": "© OpenStreetMap contributors",
+    "url_atribucion": "https://www.openstreetmap.org/copyright"
+}
